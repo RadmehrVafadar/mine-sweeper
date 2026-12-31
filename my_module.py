@@ -1,15 +1,32 @@
+from functools import cached_property
+
 import pygame
 
+
+class TileAssets:
+    """Read-only artwork and number font shared by one board."""
+
+    def __init__(self):
+        self.normal = pygame.image.load('./source/Land.png').convert_alpha()
+        self.hover = pygame.image.load('./source/land_bright.png').convert_alpha()
+        self.flag = pygame.image.load('./source/land_with_flag.png').convert_alpha()
+        self.bomb = pygame.image.load('./source/land_with_bomb-V2.png').convert_alpha()
+        self.empty = pygame.image.load('./source/land_empty-V2.png').convert_alpha()
+
+    @cached_property
+    def font(self):
+        return pygame.font.SysFont("Arial", 20)
+
+
 class Button:
-    def __init__(self, x, y, width, height, text='', text_color=(255,255,255)):
+    def __init__(self, x, y, width, height, text='', text_color=(255,255,255), *, assets=None):
         self.rect = pygame.Rect(x, y, width, height)
-        
-        # store all states
-        self.image_normal = pygame.image.load('./source/Land.png').convert_alpha()
-        self.image_hover = pygame.image.load('./source/land_bright.png').convert_alpha()
-        self.image_flag = pygame.image.load('./source/land_with_flag.png').convert_alpha()
-        self.image_bomb = pygame.image.load('./source/land_with_bomb-V2.png').convert_alpha()
-        self.image_empty = pygame.image.load('./source/land_empty-V2.png').convert_alpha()
+        assets = assets or TileAssets()
+        self.image_normal = assets.normal
+        self.image_hover = assets.hover
+        self.image_flag = assets.flag
+        self.image_bomb = assets.bomb
+        self.image_empty = assets.empty
 
         # start with normal image
         self.current_image = self.image_normal
@@ -18,7 +35,7 @@ class Button:
         # initialise box text
         self.text = text
         self.text_color = text_color
-        self.font = pygame.font.SysFont("Arial", 20)
+        self.font = assets.font
 
         # keep track of whether it’s clicked
         self.clicked = False
@@ -158,14 +175,15 @@ class Button:
 
         # Creating a new module because duplicating all methods is stupid
 class ToggleButton:
-    def __init__(self, x, y, width, height):
+    def __init__(self, x, y, width, height, *, assets=None):
         self.rect = pygame.Rect(x, y, width, height)
 
         self.is_tool_bomb = True # True = Bomb ; False = Flag
     
         # initialise sprites
-        self.image_flag = pygame.image.load('./source/land_with_flag.png').convert_alpha()
-        self.image_bomb = pygame.image.load('./source/land_with_bomb-V2.png').convert_alpha()
+        assets = assets or TileAssets()
+        self.image_flag = assets.flag
+        self.image_bomb = assets.bomb
 
 
         # Start with bomb image
